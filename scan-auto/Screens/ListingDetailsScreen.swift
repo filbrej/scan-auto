@@ -8,15 +8,15 @@ extension ContentView {
                     listingDetailsStepTitle
 
                     VStack(spacing: Spacing.sm) {
-                        FormField(title: "Make", text: $listing.make, placeholder: "Decoded from VIN")
-                        FormField(title: "Model", text: $listing.model, placeholder: "Decoded from VIN")
-                        FormField(title: "Year", text: $listing.year, placeholder: "Decoded from VIN", keyboardType: .numberPad)
-                        FormField(title: "Trim", text: $listing.trim, placeholder: "Decoded from VIN when available")
-                        FormField(title: "Body Style", text: $listing.bodyStyle, placeholder: "Decoded from VIN when available")
-                        FormField(title: "Engine", text: $listing.engine, placeholder: "Decoded from VIN when available")
-                        FormField(title: "Drive Type", text: $listing.driveType, placeholder: "Decoded from VIN when available")
-                        FormField(title: "Fuel", text: $listing.fuelType, placeholder: "Decoded from VIN when available")
-                        FormField(title: "Transmission", text: $listing.transmission, placeholder: "Decoded from VIN when available")
+                        FormField(title: "Make", text: $listing.make, placeholder: "Toyota")
+                        FormField(title: "Model", text: $listing.model, placeholder: "Camry")
+                        FormField(title: "Year", text: $listing.year, placeholder: "2020", keyboardType: .numberPad)
+                        FormField(title: "Trim", text: $listing.trim, placeholder: "LE")
+                        FormField(title: "Body Style", text: $listing.bodyStyle, placeholder: "Coupe")
+                        FormField(title: "Engine", text: $listing.engine, placeholder: "4 cylinder")
+                        FormField(title: "Drive Type", text: $listing.driveType, placeholder: "FWD")
+                        FormField(title: "Fuel", text: $listing.fuelType, placeholder: "Gasoline")
+                        FormField(title: "Transmission", text: $listing.transmission, placeholder: "Automatic")
                         FormField(title: "Mileage", text: $listing.mileage, placeholder: "Enter current mileage")
                         FormField(title: "Asking Price", text: $listing.askingPrice, placeholder: "Enter asking price")
 

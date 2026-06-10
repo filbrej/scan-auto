@@ -17,9 +17,6 @@ extension ContentView {
                     Text("Scan Auto")
                         .font(.title2.weight(.bold))
                         .foregroundStyle(.white)
-                    Text("VIN, photos, listing draft")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.mutedText)
                 }
             }
 

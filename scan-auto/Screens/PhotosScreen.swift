@@ -36,7 +36,6 @@ extension ContentView {
                 .scrollDismissesKeyboard(.interactively)
 
                 PrimaryButton(title: "Create Listing Draft", icon: "doc.text.fill", isDisabled: completedPhotoCount == 0) {
-                    hydrateListingFromVIN()
                     path.append(.listing)
                 }
             }

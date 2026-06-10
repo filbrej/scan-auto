@@ -16,6 +16,9 @@ struct ContentView: View {
     @State var showingCamera = false
     @State var showingVINScanner = false
     @State var vinScanError: String?
+    @State var decodedVehicleDetails: VehicleDetails?
+    @State var vinDecodeStatus: VINDecodeStatus = .idle
+    @State var lastDecodedVIN = ""
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -42,17 +45,14 @@ struct ContentView: View {
             VINScannerView { scannedVIN in
                 vin = scannedVIN
                 vinScanError = nil
-                hydrateListingFromVIN()
                 showingVINScanner = false
+                Task { await decodeCurrentVIN() }
             } onCancel: {
                 showingVINScanner = false
             } onError: { message in
                 vinScanError = message
             }
             .ignoresSafeArea()
-        }
-        .onAppear {
-            hydrateListingFromVIN()
         }
     }
 

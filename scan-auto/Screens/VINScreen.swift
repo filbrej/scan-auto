@@ -36,9 +36,9 @@ extension ContentView {
                     }
 
                     Button {
-                        vin = "WBA8E9G59JNU12345"
+                        vin = "1HGCM82633A004352"
                         vinScanError = nil
-                        hydrateListingFromVIN()
+                        Task { await decodeCurrentVIN(force: true) }
                     } label: {
                         Label("Use demo VIN", systemImage: "wand.and.stars")
                             .frame(maxWidth: .infinity)
@@ -64,12 +64,25 @@ extension ContentView {
                         .padding(Spacing.md)
                         .background(Color.card, in: RoundedRectangle(cornerRadius: 8))
                         .foregroundStyle(.white)
-                        .onChange(of: vin) { _, _ in hydrateListingFromVIN() }
+                        .onSubmit {
+                            Task { await decodeCurrentVIN(force: true) }
+                        }
+                        .onChange(of: vin) { _, newValue in
+                            let normalizedVIN = newValue.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                            if normalizedVIN.count == 17 {
+                                Task { await decodeCurrentVIN() }
+                            } else {
+                                decodedVehicleDetails = nil
+                                vinDecodeStatus = .idle
+                            }
+                        }
                 }
+
+                vinDecodeStatusView
 
                 Spacer()
 
-                PrimaryButton(title: "Continue to Photos", icon: "camera.fill", isDisabled: !canContinueFromVIN) {
+                PrimaryButton(title: "Continue to Photos", icon: "camera.fill", isDisabled: !canContinueFromVIN || vinDecodeStatus == .decoding) {
                     path.append(.photos)
                 }
             }
@@ -77,6 +90,27 @@ extension ContentView {
     }
 
     var vinStepTitle: some View {
-        StepTitle(number: 1, title: "Capture VIN", subtitle: "Scan the barcode or printed VIN, then confirm it before taking photos.")
+        StepTitle(number: 1, title: "Capture VIN", subtitle: "Scan the VIN, then NHTSA vPIC will prefill editable vehicle details.")
+    }
+
+    @ViewBuilder
+    var vinDecodeStatusView: some View {
+        switch vinDecodeStatus {
+        case .idle:
+            EmptyView()
+        case .decoding:
+            Label("Decoding VIN with NHTSA vPIC...", systemImage: "arrow.triangle.2.circlepath")
+                .font(.caption)
+                .foregroundStyle(Color.secondaryText)
+        case .decoded(let vehicleName):
+            Label(vehicleName, systemImage: "checkmark.circle.fill")
+                .font(.caption)
+                .foregroundStyle(Color.lime)
+        case .failed(let message):
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.caption)
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

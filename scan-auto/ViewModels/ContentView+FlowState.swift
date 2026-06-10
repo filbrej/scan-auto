@@ -2,6 +2,13 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
+enum VINDecodeStatus: Equatable {
+    case idle
+    case decoding
+    case decoded(String)
+    case failed(String)
+}
+
 extension ContentView {
     var currentFlowStep: FlowStep {
         path.last?.flowStep ?? .welcome
@@ -24,7 +31,7 @@ extension ContentView {
     }
 
     var listingTitle: String {
-        [listing.year, listing.make, listing.model]
+        [listing.year, listing.make, listing.model, listing.trim]
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .joined(separator: " ")
     }
@@ -40,8 +47,31 @@ extension ContentView {
         capturedPhotos.append(VehiclePhoto(step: step, image: image))
     }
 
+    @MainActor
+    func decodeCurrentVIN(force: Bool = false) async {
+        let normalizedVIN = vin.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard normalizedVIN.count == 17 else {
+            vinDecodeStatus = .idle
+            return
+        }
+        guard force || normalizedVIN != lastDecodedVIN else { return }
+
+        vin = normalizedVIN
+        vinDecodeStatus = .decoding
+
+        do {
+            let details = try await NHTSAVINDecoderService().decode(vin: normalizedVIN)
+            decodedVehicleDetails = details
+            listing.apply(vehicleDetails: details)
+            lastDecodedVIN = normalizedVIN
+            vinDecodeStatus = .decoded(details.displayName.isEmpty ? "Vehicle details loaded" : details.displayName)
+        } catch {
+            vinDecodeStatus = .failed(error.localizedDescription)
+        }
+    }
+
     func hydrateListingFromVIN() {
-        // VIN decoding will eventually feed suggestions. For now, suggestions stay as placeholders.
+        // VIN details are loaded asynchronously through NHTSAVINDecoderService.
     }
 
     func resetFlow() {
@@ -49,6 +79,9 @@ extension ContentView {
         listing = CarListingDraft()
         capturedPhotos = []
         activePhotoStep = nil
+        decodedVehicleDetails = nil
+        vinDecodeStatus = .idle
+        lastDecodedVIN = ""
         path.removeAll()
     }
 }

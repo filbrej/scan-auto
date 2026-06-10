@@ -9,6 +9,10 @@ struct DetailGrid: View {
             DetailPill(label: "Mileage", value: listing.mileage)
             DetailPill(label: "Fuel", value: listing.fuelType)
             DetailPill(label: "Transmission", value: listing.transmission)
+            DetailPill(label: "Trim", value: listing.trim)
+            DetailPill(label: "Body", value: listing.bodyStyle)
+            DetailPill(label: "Drive", value: listing.driveType)
+            DetailPill(label: "Engine", value: listing.engine)
             DetailPill(label: "Photos", value: "\(photoCount)")
         }
     }
@@ -23,7 +27,7 @@ struct DetailPill: View {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(Color.mutedText)
-            Text(value)
+            Text(value.isEmpty ? "Not available" : value)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
